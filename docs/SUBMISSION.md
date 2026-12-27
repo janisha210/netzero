@@ -46,5 +46,5 @@ React, TypeScript, Vite, Tailwind CSS, Framer Motion, React Flow, Three.js, Pyth
 
 ## Links
 - GitHub: https://github.com/janisha210/netzero
-- Live demo: to be added after deployment
+- Live demo: <https://netzero-production-17321971.up.railway.app>
 - Demo video: to be added after recording

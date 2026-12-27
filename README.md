@@ -6,7 +6,7 @@ An autonomous AI-powered multilateral invoice netting and liquidity optimisation
 
 ![NETZERO landing page with the 3D payment network](docs/screenshots/01-landing.jpg)
 
-**Live demo:** not deployed yet. The link will be added here once the public deployment has been verified.
+**Live demo:** <https://netzero-production-17321971.up.railway.app> (sandbox with synthetic data; the first visit after a pause can take longer)
 
 > **Sandbox only.** NETZERO uses synthetic data and settles entries in a simulated ledger. It moves no real money, connects to no bank, and is not a licensed clearing or payment system.
 

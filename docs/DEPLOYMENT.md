@@ -11,7 +11,7 @@ Free services sleep when idle, so the first visit after a pause takes longer.
 ## Using the dashboard
 
 1. Sign in at <https://railway.com> with GitHub.
-2. Choose **New Project**, then **Deploy from GitHub repo**, and select `netzero`. Name the project `NETZERO`.
+2. Choose **New Project**, then **Deploy from GitHub repo**, and select `netzero`, or paste the public repository link. Pushes redeploy automatically only if Railway's GitHub App has access to the repository. Name the project `NETZERO`.
 3. Open the service's **Variables** and add:
 
    | Name | Value |
@@ -25,7 +25,7 @@ Free services sleep when idle, so the first visit after a pause takes longer.
 
 4. On the project canvas, add a **Volume**, attach it to the service, and set the mount path to `/data`.
 5. In **Settings**, set the health check path to `/api/health` and keep one replica. Leave the start command empty.
-6. Under **Networking**, choose **Generate Domain**, then deploy.
+6. Deploy, then choose **Generate Domain** under **Networking** once the service is online. A new address can take a few minutes to work on some networks.
 
 Do not set `PORT`. Railway provides it.
 
