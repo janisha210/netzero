@@ -15,6 +15,11 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 from app.services.money import format_paise
 
 
+def _amount(paise: int, currency: str) -> str:
+    """The PDF's built-in Helvetica has no rupee sign and would print a black box."""
+    return format_paise(paise, currency).replace("₹", "Rs. ")
+
+
 def build_certificate_json(execution: Dict[str, Any], proposal: Dict[str, Any], journal: list[Dict[str, Any]]) -> bytes:
     """Build deterministic JSON settlement certificate payload."""
     payload = {
@@ -118,10 +123,10 @@ def build_certificate_pdf(execution: Dict[str, Any], proposal: Dict[str, Any], j
     elements.append(Paragraph("1. Settlement Financial Summary", section_style))
     sum_data = [
         ["Metric", "Amount (Major)", "Amount (Integer Paise)"],
-        ["Original Gross Obligations", format_paise(proposal["original_gross_obligations"], ccy), str(proposal["original_gross_obligations"])],
-        ["Eligible Gross Obligations", format_paise(proposal["eligible_gross_obligations"], ccy), str(proposal["eligible_gross_obligations"])],
-        ["Total Multilateral Offset", format_paise(execution["total_offset"], ccy), str(execution["total_offset"])],
-        ["Remaining Gross Obligations", format_paise(execution["remaining_gross_obligations"], ccy), str(execution["remaining_gross_obligations"])],
+        ["Original Gross Obligations", _amount(proposal["original_gross_obligations"], ccy), str(proposal["original_gross_obligations"])],
+        ["Eligible Gross Obligations", _amount(proposal["eligible_gross_obligations"], ccy), str(proposal["eligible_gross_obligations"])],
+        ["Total Multilateral Offset", _amount(execution["total_offset"], ccy), str(execution["total_offset"])],
+        ["Remaining Gross Obligations", _amount(execution["remaining_gross_obligations"], ccy), str(execution["remaining_gross_obligations"])],
         ["Gross Reduction Percentage", f"{execution['reduction_percentage']}%", "Exact integer ratio"],
     ]
     sum_tbl = Table(sum_data, colWidths=[72 * mm, 52 * mm, 50 * mm])
@@ -145,9 +150,9 @@ def build_certificate_pdf(execution: Dict[str, Any], proposal: Dict[str, Any], j
         j_data.append([
             Paragraph(row["invoice_number"], cell_style),
             f"{row['debtor_id']} → {row['creditor_id']}",
-            format_paise(row["outstanding_before"], ccy),
-            format_paise(row["offset_amount"], ccy),
-            format_paise(row["outstanding_after"], ccy),
+            _amount(row["outstanding_before"], ccy),
+            _amount(row["offset_amount"], ccy),
+            _amount(row["outstanding_after"], ccy),
         ])
     if len(journal) > 60:
         j_data.append([f"... and {len(journal) - 60} more journal entries (see JSON export)", "", "", "", ""])

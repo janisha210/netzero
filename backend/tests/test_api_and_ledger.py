@@ -6,6 +6,7 @@ import io
 import os
 import tempfile
 
+import pymupdf
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event
@@ -171,6 +172,8 @@ def test_missing_approvals_stale_proposal_and_idempotent_execution(test_env):
     p_resp = client.get(f"/api/executions/{exec_id}/certificate.pdf")
     assert p_resp.status_code == 200
     assert p_resp.content[:4] == b"%PDF"
+    text = pymupdf.open(stream=p_resp.content, filetype="pdf")[0].get_text()
+    assert "Rs. 1,90,000" in text and "₹" not in text and "■" not in text
 
 
 def test_stale_proposal_blocked(test_env):
