@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt -c constraints.txt
+        working-directory: backend
+      - run: python -m pytest -q
+        working-directory: backend
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the deployment image
+        run: docker build -t netzero .
+      - name: Start it with an empty root-owned volume and 512 MB of memory, as on Railway
+        run: |
+          docker volume create data
+          docker run -d --name app --memory 512m -e PORT=9000 -e LLM_PROVIDER=offline -p 9000:9000 -v data:/data netzero
+          curl --retry 30 --retry-delay 1 --retry-all-errors -fsS http://localhost:9000/api/health
+      - name: Check the running container
+        run: |
+          set -eu
+          B=http://localhost:9000; V="X-Netzero-Visitor: $(openssl rand -hex 32)"
+          for p in / /network /invoices /agent /approvals /settlements /simulator /audit; do curl -fsS "$B$p" | grep -q 'id="root"'; done
+          JS=$(curl -fsS $B/ | grep -o '/assets/[^"]*\.js' | head -1)
+          curl -fsSI -X GET "$B$JS" | grep -i 'content-type: text/javascript'
+          for p in /.env /backend/.env /data/netzero.db /api/unknown; do test "$(curl -s -o /dev/null -w '%{http_code}' $B$p)" = 404; done
+          docker exec app sh -c 'grep "^Uid" /proc/1/status' | grep -vw 0
+          docker exec app tesseract --version | head -1
+          curl -fsS -H "$V" -X POST "$B/api/proposals" | grep -q '"version":1'
+          docker restart app
+          curl --retry 30 --retry-delay 1 --retry-all-errors -fsS $B/api/health > /dev/null
+          curl -fsS -H "$V" "$B/api/proposals" | grep -q '"version":1'
+          docker stats --no-stream app
+      - name: Show the log
+        if: always()
+        run: docker logs app

@@ -1,0 +1,21 @@
+# Allow only what the image needs. Everything else, including any new file, stays out.
+*
+!backend/requirements.txt
+!backend/constraints.txt
+!backend/app
+!backend/sample_data
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/tsconfig*.json
+!frontend/vite.config.ts
+!frontend/src
+!frontend/public
+
+**/.env
+**/.env.*
+**/__pycache__
+**/*.py[cod]
+**/*.db
+**/*.db-*
+**/*.sqlite*
